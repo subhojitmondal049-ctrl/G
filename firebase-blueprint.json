@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "AdDeck": {
+      "title": "AdDeck",
+      "description": "A user-owned AI-generated advertising presentation deck containing structured slides, copy, art direction prompts, and speaker notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent user document ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Presentation title (1 to 120 characters)."
+        },
+        "brandName": {
+          "type": "string",
+          "description": "Brand or product name (1 to 80 characters)."
+        },
+        "productBrief": {
+          "type": "string",
+          "description": "Original offer or campaign brief supplied by the user (1 to 600 characters)."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["PITCH_DECK", "INSTAGRAM_CAROUSEL", "VIDEO_STORYBOARD", "PRINT_BILLBOARD"],
+          "description": "Target ad presentation format."
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["BOLD", "LUXURY", "PLAYFUL", "CORPORATE"],
+          "description": "Copywriting tone of voice."
+        },
+        "themeId": {
+          "type": "string",
+          "enum": ["OBSIDIAN_CORAL", "EDITORIAL_CREAM", "COBALT_STUDIO", "EMERALD_FRESH", "SUNSET_GOLD"],
+          "description": "Selected visual presentation theme palette."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Optional campaign tagline (up to 160 characters)."
+        },
+        "slides": {
+          "type": "array",
+          "description": "Bounded ordered list of 1 to 8 presentation slide maps containing layout, kicker, headline, subheadline, bullets, cta, visualPrompt, and speakerNote."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "brandName",
+        "productBrief",
+        "platform",
+        "tone",
+        "themeId",
+        "slides",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/decks/{deckId}": {
+      "schema": { "$ref": "#/entities/AdDeck" },
+      "description": "Private user-scoped collection of ad presentation decks."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AdDeck",
+  "description": "Quickly generate high-impact ad presentations, slide decks, headlines, and campaign visuals powered by Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

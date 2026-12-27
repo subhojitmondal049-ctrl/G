@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlatform(platform) {
+      return platform in ['PITCH_DECK', 'INSTAGRAM_CAROUSEL', 'VIDEO_STORYBOARD', 'PRINT_BILLBOARD'];
+    }
+
+    function isValidTone(tone) {
+      return tone in ['BOLD', 'LUXURY', 'PLAYFUL', 'CORPORATE'];
+    }
+
+    function isValidThemeId(themeId) {
+      return themeId in ['OBSIDIAN_CORAL', 'EDITORIAL_CREAM', 'COBALT_STUDIO', 'EMERALD_FRESH', 'SUNSET_GOLD'];
+    }
+
+    // Standalone validation blueprint for AdDeck (used on both create and update)
+    function isValidAdDeck(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80 &&
+             data.productBrief is string && data.productBrief.size() >= 1 && data.productBrief.size() <= 600 &&
+             isValidPlatform(data.platform) &&
+             isValidTone(data.tone) &&
+             isValidThemeId(data.themeId) &&
+             (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 160)) &&
+             data.slides is list &&
+             data.slides.size() >= 1 &&
+             data.slides.size() <= 8 &&
+             (data.slides.size() == 0 || data.slides[0] is map);
+    }
+
+    // User-scoped ad presentation decks
+    match /users/{userId}/decks/{deckId} {
+      allow get: if isOwner(userId) && isValidId(deckId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(deckId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'title',
+                         'brandName',
+                         'productBrief',
+                         'platform',
+                         'tone',
+                         'themeId',
+                         'slides',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'title',
+                         'brandName',
+                         'productBrief',
+                         'platform',
+                         'tone',
+                         'themeId',
+                         'tagline',
+                         'slides',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidAdDeck(incoming(), userId);
+
+      allow update: if (
+        isOwner(userId) &&
+        isValidId(deckId) &&
+        isValidAdDeck(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt <= request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'tagline', 'themeId', 'slides', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['themeId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['slides', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+        )
+      );
+
+      allow delete: if isOwner(userId) && isValidId(deckId);
+    }
+  }
+}

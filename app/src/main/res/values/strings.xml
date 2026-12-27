@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">AdDeck</string>
+    <string name="tagline">Turn any idea into a pitch-ready ad deck.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_decks">Decks</string>
+    <string name="nav_templates">Templates</string>
+    <string name="studio_title">Quick Ad Studio</string>
+    <string name="studio_subtitle">Describe your offer, pick a vibe, and present in seconds.</string>
+    <string name="generate_deck">Generate Ad Deck</string>
+    <string name="present_now">Present</string>
+    <string name="decks_title">Your Decks</string>
+    <string name="decks_empty_title">No ad decks yet</string>
+    <string name="decks_empty_body">Create your first AI-powered ad presentation in Studio or start from a template.</string>
+    <string name="templates_title">Starter Templates</string>
+    <string name="templates_subtitle">Proven ad structures ready to tailor to your brand.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="delete_deck_title">Delete deck?</string>
+    <string name="delete_deck_message">This removes the presentation from your library permanently.</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="retry">Retry</string>
+    <string name="attach_product_photo">Add product photo</string>
+    <string name="remove_photo">Remove</string>
+    <string name="generate_slide_visual">Generate Visual</string>
+    <string name="share_deck_script">Share Script</string>
+    <string name="share_slide_image">Share Card</string>
+    <string name="speaker_notes">Speaker Notes</string>
+    <string name="auto_play">Auto-play</string>
+    <string name="edit_slide">Edit Slide</string>
+</resources>
